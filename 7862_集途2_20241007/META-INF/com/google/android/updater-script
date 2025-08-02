@@ -1,0 +1,74 @@
+getprop("ro.qf.platform") == "7862" || abort("E3004: This zip package is for \"7862\" platform; current device is \"" + getprop("ro.qf.platform") + "\" platform.");
+ui_print("Target: ROCO/K706/K706:10/QP1A.190711.020/55446:user/release-keys");
+package_extract_file("META-INF/com/google/android/nvmerge", "/tmp/nvmerge");
+package_extract_file("META-INF/com/google/android/nvmerge.cfg", "/tmp/nvmerge.cfg");
+ui_print("write u-boot.bin to partition /uboot ....");
+package_extract_file("u-boot.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/uboot");
+ui_print("write u-boot.bin to partition /uboot_bak ....");
+package_extract_file("u-boot.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/uboot_bak");
+ui_print("write sml.bin to partition /sml ....");
+package_extract_file("sml.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/sml");
+ui_print("write sml.bin to partition /sml_bak ....");
+package_extract_file("sml.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/sml_bak");
+ui_print("write tos.bin to partition /tos ....");
+package_extract_file("tos.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/trustos");
+ui_print("write tos.bin to partition /tos_bak ....");
+package_extract_file("tos.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/trustos_bak");
+ui_print("write teecfg.bin to partition /teecfg ....");
+package_extract_file("teecfg.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/teecfg");
+ui_print("write teecfg.bin to partition /teecfg_bak ....");
+package_extract_file("teecfg.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/teecfg_bak");
+ui_print("write vbmeta.img to partition /vbmeta ....");
+package_extract_file("vbmeta.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/vbmeta");
+ui_print("write vbmeta.img to partition /vbmeta_bak ....");
+package_extract_file("vbmeta.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/vbmeta_bak");
+ui_print("write vbmeta_system.img to partition /vbmeta_system ....");
+package_extract_file("vbmeta_system.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/vbmeta_system");
+ui_print("write vbmeta_vendor.img to partition /vbmeta_vendor ....");
+package_extract_file("vbmeta_vendor.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/vbmeta_vendor");
+ui_print("write dtbo.img to partition /dtbo ....");
+package_extract_file("dtbo.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/dtbo");
+ui_print("write wcnmodem.bin to partition /wcnmodem ....");
+package_extract_file("wcnmodem.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/wcnmodem");
+ui_print("write gnssmodem.bin to partition /gnssmodem ....");
+package_extract_file("gnssmodem.bin", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/gnssmodem");
+show_progress(0.550000, 0);
+
+# --- Start patching dynamic partitions ---
+
+
+# Update dynamic partition metadata
+
+assert(update_dynamic_partitions(package_extract_file("dynamic_partitions_op_list")));
+
+# Patch partition product
+
+ui_print("Patching product image unconditionally...");
+show_progress(0.100000, 0);
+block_image_update(map_partition("product"), package_extract_file("product.transfer.list"), "product.new.dat.br", "product.patch.dat") ||
+  abort("E2001: Failed to update product image.");
+
+# Patch partition vendor
+
+ui_print("Patching vendor image unconditionally...");
+show_progress(0.100000, 0);
+block_image_update(map_partition("vendor"), package_extract_file("vendor.transfer.list"), "vendor.new.dat.br", "vendor.patch.dat") ||
+  abort("E2001: Failed to update vendor image.");
+
+# Patch partition system
+
+ui_print("Patching system image unconditionally...");
+block_image_update(map_partition("system"), package_extract_file("system.transfer.list"), "system.new.dat.br", "system.patch.dat") ||
+  abort("E1001: Failed to update system image.");
+
+# --- End patching dynamic partitions ---
+
+ui_print("Patching socko image unconditionally...");
+show_progress(0.050000, 0);
+block_image_update("/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/socko", package_extract_file("socko.transfer.list"), "socko.new.dat.br", "socko.patch.dat") ||
+  abort("E2001: Failed to update socko image.");
+show_progress(0.050000, 5);
+package_extract_file("boot.img", "/dev/block/platform/soc/soc:ap-apb/71400000.sdio/by-name/boot");
+show_progress(0.200000, 10);
+set_progress(1.000000);
+set_progress(1.000000);
